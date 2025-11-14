@@ -1,0 +1,14 @@
+{
+  "milk": ["almond milk", "soy milk", "oat milk"],
+  "butter": ["margarine", "olive oil"],
+  "egg": ["flaxseed meal (1 tbsp + 3 tbsp water)", "mashed banana"],
+  "chicken": ["tofu", "seitan"],
+  "mutton": ["jackfruit", "seitan"],
+  "beef": ["mushroom", "tempeh"],
+  "flour": ["gluten-free flour", "almond flour"],
+  "pasta": ["gluten-free pasta", "zucchini noodles (zoodles)"],
+  "instant noodles": ["rice noodles", "soba noodles"],
+  "sugar": ["honey", "maple syrup"],
+  "yogurt": ["coconut yogurt", "soy yogurt"],
+  "cheese": ["nutritional yeast (for savory)"]
+}

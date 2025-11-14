@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero centered results-hero">
+  <div class="centered-form results-form">
+    <h2 class="title small-title">✨ Your Matching Recipes</h2>
+
+    <div class="filters" style="margin-bottom:12px;">
+      {% if ingredients %}
+        <div style="margin-bottom:0.5rem;">
+          <strong>Your Ingredients:</strong>
+          <span class="muted"> {{ ingredients|join(', ') }}</span>
+        </div>
+      {% endif %}
+      <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        {% if cuisine %}<div class="badge small">Cuisine: {{ cuisine }}</div>{% endif %}
+        {% if diet %}<div class="badge small">Diet: {{ diet }}</div>{% endif %}
+        {% if max_time %}<div class="badge small">Max: {{ max_time }} min</div>{% endif %}
+      </div>
+    </div>
+
+    {% if recipes %}
+      <ul class="recipes">
+        {% for r in recipes %}
+          <li class="card recipe">
+            <div class="recipe-head">
+              <div>
+                <h3 class="recipe-title"><a href="{{ url_for('recipe_detail', rid=r.id) }}">{{ r.title }}</a></h3>
+                <div class="muted" style="font-size:0.9rem;">{{ r.cuisine }} • {{ r.difficulty|capitalize }} • {{ r.time_minutes }} min</div>
+              </div>
+              <div style="text-align:right;">
+                <div class="score-badge">Match {{ r.score }}</div>
+              </div>
+            </div>
+
+            <div class="recipe-body">
+              {% if r.missing %}
+                <div class="panel warning">
+                  <strong>Missing Ingredients</strong>
+                  <p class="muted" style="margin:6px 0 0 0;">{{ r.missing|join(', ') }}</p>
+                </div>
+              {% else %}
+                <div class="panel success">
+                  ✓ You have all the ingredients!
+                </div>
+              {% endif %}
+
+              {% if r.subs %}
+                <div class="panel subs">
+                  <strong>Suggested Substitutions</strong>
+                  <ul style="margin:8px 0 0 0; padding-left:18px;">
+                    {% for k,v in r.subs.items() %}
+                      <li>{{ k }} → {{ v|join(', ') }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <div class="no-results card recipe" style="text-align:center;">
+        <p style="font-size:1.05rem; margin:0 0 6px 0;">😔 No recipes found</p>
+        <p class="muted" style="margin:0 0 12px 0;">Try changing ingredients or removing filters.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Search Again</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

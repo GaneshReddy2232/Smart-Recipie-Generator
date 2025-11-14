@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero centered results-hero">
+  <div class="centered-form results-form">
+    <!-- Title + meta -->
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:10px;">
+      <div>
+        <h1 class="title" style="font-size:1.6rem; margin:0 0 6px 0;">{{ recipe.title }}</h1>
+        <div class="muted" style="font-size:0.95rem;">
+          {{ recipe.cuisine }} • {{ recipe.difficulty|capitalize }} • {{ recipe.time_minutes }} min
+        </div>
+      </div>
+
+      <div style="text-align:right;">
+        <div class="score-badge" style="font-size:0.9rem; padding:6px 10px;">Recipe</div>
+        <form method="POST" action="{{ url_for('favorites') }}" style="margin-top:8px;">
+          <input type="hidden" name="recipe_id" value="{{ recipe.id }}">
+          <button type="submit" class="btn" style="background:transparent; border:1px solid rgba(15,23,42,0.06); padding:8px 10px; border-radius:10px; margin-top:8px;">
+            ★ Save
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 1fr 340px; gap:18px;">
+      <!-- Left: ingredients + steps -->
+      <div>
+        <div class="card recipe" style="padding:12px 14px;">
+          <h3 style="margin:0 0 8px 0;">Ingredients</h3>
+          <ul style="margin:0; padding-left:18px; color:var(--text);">
+            {% for i in recipe.ingredients %}
+              <li style="margin:6px 0;">{{ i }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="card recipe" style="margin-top:12px; padding:12px 14px;">
+          <h3 style="margin:0 0 8px 0;">Steps</h3>
+          <ol style="margin:0; padding-left:18px; color:var(--text);">
+            {% for s in recipe.steps %}
+              <li style="margin:10px 0 6px 0; line-height:1.5;">{{ s }}</li>
+            {% endfor %}
+          </ol>
+        </div>
+      </div>
+
+      <!-- Right: nutrition + rating -->
+      <aside>
+        <div class="card recipe" style="padding:14px; text-align:center;">
+          <h4 style="margin:0 0 8px 0;">Nutrition</h4>
+          <div style="font-size:0.95rem; color:var(--muted); margin-bottom:8px;">Per serving (approx.)</div>
+          <div style="display:flex; justify-content:space-between; gap:8px; margin-top:8px;">
+            <div style="flex:1; background:linear-gradient(180deg, rgba(255,255,255,0.75), rgba(250,250,255,0.6)); padding:10px; border-radius:8px;">
+              <div style="font-weight:700; font-size:1.1rem;">{{ recipe.nutrition.calories }}</div>
+              <div class="muted" style="font-size:0.85rem;">Calories</div>
+            </div>
+            <div style="flex:1; background:linear-gradient(180deg, rgba(255,255,255,0.75), rgba(250,250,255,0.6)); padding:10px; border-radius:8px;">
+              <div style="font-weight:700; font-size:1.1rem;">{{ recipe.nutrition.protein_g }} g</div>
+              <div class="muted" style="font-size:0.85rem;">Protein</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card recipe" style="margin-top:12px; padding:14px;">
+          <h4 style="margin:0 0 8px 0;">Rate this recipe</h4>
+          <form method="POST" action="{{ url_for('recipe_detail', rid=recipe.id) }}">
+            <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+              <select name="rating" class="input" style="padding:10px; border-radius:8px;">
+                <option value="5">⭐⭐⭐⭐⭐ 5</option>
+                <option value="4">⭐⭐⭐⭐ 4</option>
+                <option value="3">⭐⭐⭐ 3</option>
+                <option value="2">⭐⭐ 2</option>
+                <option value="1">⭐ 1</option>
+              </select>
+              <button type="submit" class="btn btn-primary" style="padding:10px 12px;">Submit</button>
+            </div>
+          </form>
+
+          <form method="GET" action="{{ url_for('index') }}" style="margin-top:12px;">
+            <button class="btn" style="background:transparent; border:1px solid rgba(15,23,42,0.06); padding:8px 10px; border-radius:10px;">← Back to search</button>
+          </form>
+        </div>
+
+        {% if recipe.nutrition %}
+        <div class="card recipe" style="margin-top:12px; padding:12px; text-align:left;">
+          <h4 style="margin:0 0 8px 0;">Nutrition details</h4>
+          <div class="muted" style="font-size:0.95rem;">
+            Calories: <strong>{{ recipe.nutrition.calories }}</strong><br>
+            Protein: <strong>{{ recipe.nutrition.protein_g }} g</strong>
+          </div>
+        </div>
+        {% endif %}
+      </aside>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

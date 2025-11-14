@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-left">
+      <h1 class="title">Smart Recipe Generator</h1>
+      <p class="subtitle">Tell us what you have, we’ll suggest tasty recipes — edit ingredients directly or pick from your pantry.</p>
+
+      <form method="POST" class="search-form" autocomplete="off">
+        <label for="ingredients_text" class="label">Ingredients</label>
+        <input
+          type="text"
+          id="ingredients_text"
+          name="ingredients_text"
+          class="input input-main"
+          placeholder="e.g. tomato, onion, pasta, chicken"
+          value="{{ ingredients|join(', ') if ingredients else '' }}">
+
+        <fieldset class="quick-pick">
+          <legend>Quick pick ingredients</legend>
+
+          <div class="ingredient-grid">
+            {# Render ingredient options dynamically #}
+            {% for ing in ingredient_options %}
+              <label class="ingredient-label" title="Click to add {{ ing }}">
+                <input type="checkbox" name="ingredients" value="{{ ing }}" class="ingredient-checkbox" />
+                <span class="ingredient-name">{{ ing }}</span>
+              </label>
+            {% endfor %}
+          </div>
+
+          <p class="hint small">Tip: click tiles to add them to the input (or edit the text box directly).</p>
+        </fieldset>
+
+        <div class="row">
+          <div class="col">
+            <label class="label" for="diet">Dietary Preference</label>
+            <select id="diet" name="diet" class="input">
+              <option value="" {% if not diet %}selected{% endif %}>Any</option>
+              <option value="vegetarian" {% if diet=='vegetarian' %}selected{% endif %}>Vegetarian</option>
+              <option value="nonveg" {% if diet=='nonveg' %}selected{% endif %}>Non-Vegetarian</option>
+              <option value="gluten-free" {% if diet=='gluten-free' %}selected{% endif %}>Gluten-Free</option>
+              <option value="other" {% if diet=='other' %}selected{% endif %}>Other</option>
+            </select>
+          </div>
+
+          <div class="col">
+            <label class="label" for="cuisine">Cuisine</label>
+            <select id="cuisine" name="cuisine" class="input">
+              <option value="" {% if not cuisine %}selected{% endif %}>Any</option>
+              <option value="Indian" {% if cuisine=='Indian' %}selected{% endif %}>Indian</option>
+              <option value="Italian" {% if cuisine=='Italian' %}selected{% endif %}>Italian</option>
+              <option value="Asian" {% if cuisine=='Asian' %}selected{% endif %}>Asian</option>
+              <option value="Mexican" {% if cuisine=='Mexican' %}selected{% endif %}>Mexican</option>
+              <option value="Mediterranean" {% if cuisine=='Mediterranean' %}selected{% endif %}>Mediterranean</option>
+              <option value="Global" {% if cuisine=='Global' %}selected{% endif %}>Global</option>
+              <option value="Seafood" {% if cuisine=='Seafood' %}selected{% endif %}>Seafood</option>
+              <option value="Fast Food" {% if cuisine=='Fast Food' %}selected{% endif %}>Fast Food</option>
+              <option value="Dessert" {% if cuisine=='Dessert' %}selected{% endif %}>Dessert</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <label class="label" for="max_time">Max cook time (min)</label>
+            <input type="number" id="max_time" name="max_time" class="input" min="5" max="240" placeholder="30" value="{{ max_time if max_time }}">
+          </div>
+
+          <div class="col align-end">
+            <button class="btn btn-primary" type="submit">Find Recipes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="hero-right">
+      <div class="card preview-card">
+        <h3 class="card-title">How it works</h3>
+        <ol class="howlist">
+          <li>Select ingredients or type them (comma-separated)</li>
+          <li>Choose diet and cuisine filters</li>
+          <li>Tap <strong>Find Recipes</strong> — we’ll show matches with substitutions</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<script>
+  // Keep the comma-separated text input in sync with clicked checkboxes.
+  (function(){
+    const input = document.getElementById('ingredients_text');
+    const checkboxes = Array.from(document.querySelectorAll('.ingredient-checkbox'));
+
+    function parseInput() {
+      return input.value.split(',')
+        .map(s => s.trim())
+        .filter(s => s.length);
+    }
+
+    function updateInputFromCheckboxes() {
+      const checked = checkboxes.filter(cb => cb.checked).map(cb => cb.value);
+      const manual = parseInput();
+      const merged = [];
+      const seen = new Set();
+      // put checked first (so user sees active selections)
+      checked.forEach(v => { if(!seen.has(v)){ seen.add(v); merged.push(v); } });
+      manual.forEach(v => { if(!seen.has(v)){ seen.add(v); merged.push(v); }});
+      input.value = merged.join(', ');
+    }
+
+    checkboxes.forEach(cb => {
+      cb.addEventListener('change', updateInputFromCheckboxes);
+    });
+
+    input.addEventListener('blur', () => {
+      const tokens = parseInput().map(t => t.toLowerCase());
+      checkboxes.forEach(cb => { cb.checked = tokens.includes(cb.value.toLowerCase()); });
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const tokens = parseInput().map(t => t.toLowerCase());
+      checkboxes.forEach(cb => { if (tokens.includes(cb.value.toLowerCase())) cb.checked = true; });
+    });
+  })();
+</script>
+
+<style>
+  /* quick local tweaks to ensure hero uses page styles correctly */
+  .hero { padding: 28px 0; }
+  .hero-inner { gap: 22px; }
+</style>
+{% endblock %}
